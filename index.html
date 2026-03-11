@@ -1,0 +1,1939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wave Optics — Interactive Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@300;400;500&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #04060f;
+    --surface: #080d1c;
+    --panel: #0c1228;
+    --accent1: #00d4ff;
+    --accent2: #7c3aff;
+    --accent3: #ff6b35;
+    --accent4: #00ff9d;
+    --text: #e8eaf6;
+    --muted: #6b7db3;
+    --border: rgba(0,212,255,0.15);
+    --glow: 0 0 30px rgba(0,212,255,0.3);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Crimson Pro', serif;
+    font-size: 17px;
+    overflow-x: hidden;
+  }
+
+  /* ─── STARFIELD ─── */
+  #stars {
+    position: fixed; inset:0; z-index:0; pointer-events:none;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    position: relative; z-index:10;
+    padding: 60px 40px 40px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(0,212,255,0.04) 0%, transparent 100%);
+  }
+
+  .header-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--accent1);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    opacity: 0.7;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(42px, 7vw, 88px);
+    font-weight: 700;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--accent1), var(--accent2), var(--accent1));
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 4s linear infinite;
+    margin-bottom: 16px;
+  }
+
+  @keyframes shimmer { to { background-position: 200% center; } }
+
+  .subtitle {
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+    font-size: 20px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  /* ─── LAYOUT ─── */
+  .app {
+    display: flex;
+    min-height: 100vh;
+    position: relative;
+    z-index: 5;
+  }
+
+  /* ─── SIDEBAR ─── */
+  nav {
+    width: 300px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 24px 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent2) transparent;
+  }
+
+  nav::-webkit-scrollbar { width: 4px; }
+  nav::-webkit-scrollbar-thumb { background: var(--accent2); border-radius: 2px; }
+
+  .nav-section {
+    padding: 8px 20px 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--accent3);
+    text-transform: uppercase;
+    opacity: 0.8;
+    margin-top: 12px;
+  }
+
+  nav a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    color: var(--muted);
+    text-decoration: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    transition: all 0.2s;
+    border-left: 2px solid transparent;
+    cursor: pointer;
+  }
+
+  nav a:hover, nav a.active {
+    color: var(--accent1);
+    background: rgba(0,212,255,0.06);
+    border-left-color: var(--accent1);
+  }
+
+  nav a .dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--muted);
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  nav a:hover .dot, nav a.active .dot {
+    background: var(--accent1);
+    box-shadow: 0 0 6px var(--accent1);
+  }
+
+  /* ─── MAIN ─── */
+  main {
+    flex: 1;
+    padding: 40px 60px;
+    max-width: 900px;
+  }
+
+  /* ─── TOPIC SECTIONS ─── */
+  .topic {
+    display: none;
+    animation: fadeIn 0.4s ease;
+  }
+
+  .topic.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity:0; transform: translateY(16px); }
+    to { opacity:1; transform: translateY(0); }
+  }
+
+  .topic-header {
+    margin-bottom: 36px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .topic-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent2);
+    letter-spacing: 3px;
+    margin-bottom: 10px;
+  }
+
+  .topic h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+
+  .topic-subtitle {
+    font-style: italic;
+    color: var(--muted);
+    font-size: 18px;
+  }
+
+  /* ─── CONTENT CARDS ─── */
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent1), transparent);
+  }
+
+  .card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--accent1);
+    margin-bottom: 14px;
+  }
+
+  .card p {
+    line-height: 1.8;
+    color: rgba(232,234,246,0.85);
+    margin-bottom: 12px;
+  }
+
+  .card p:last-child { margin-bottom: 0; }
+
+  /* ─── FORMULA BOX ─── */
+  .formula {
+    background: rgba(124,58,255,0.12);
+    border: 1px solid rgba(124,58,255,0.35);
+    border-radius: 8px;
+    padding: 18px 24px;
+    margin: 16px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15px;
+    color: var(--accent4);
+    text-align: center;
+    letter-spacing: 0.5px;
+  }
+
+  .formula .label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 8px;
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+  }
+
+  /* ─── KEY POINTS ─── */
+  .key-points {
+    background: rgba(0,212,255,0.05);
+    border-left: 3px solid var(--accent1);
+    border-radius: 0 8px 8px 0;
+    padding: 20px 24px;
+    margin: 16px 0;
+  }
+
+  .key-points h4 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent1);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .key-points ul {
+    list-style: none;
+  }
+
+  .key-points li {
+    padding: 6px 0;
+    padding-left: 20px;
+    position: relative;
+    line-height: 1.6;
+    color: rgba(232,234,246,0.85);
+  }
+
+  .key-points li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent1);
+    font-family: monospace;
+  }
+
+  /* ─── CANVAS DEMOS ─── */
+  .demo-box {
+    background: #020408;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin: 20px 0;
+    text-align: center;
+  }
+
+  .demo-box canvas {
+    border-radius: 8px;
+    max-width: 100%;
+  }
+
+  .demo-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* ─── CONTROLS ─── */
+  .controls {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    justify-content: center;
+  }
+
+  .ctrl {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ctrl label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  .ctrl input[type=range] {
+    -webkit-appearance: none;
+    width: 120px;
+    height: 4px;
+    background: rgba(0,212,255,0.2);
+    border-radius: 2px;
+    outline: none;
+  }
+
+  .ctrl input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px; height: 14px;
+    background: var(--accent1);
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 0 8px var(--accent1);
+  }
+
+  .ctrl .val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--accent4);
+  }
+
+  /* ─── BADGES ─── */
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    background: rgba(0,212,255,0.12);
+    border: 1px solid rgba(0,212,255,0.3);
+    border-radius: 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent1);
+    margin: 4px;
+  }
+
+  /* ─── TABLE ─── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 15px;
+  }
+
+  th {
+    background: rgba(124,58,255,0.2);
+    padding: 10px 14px;
+    text-align: left;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent2);
+    letter-spacing: 1px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    color: rgba(232,234,246,0.8);
+    line-height: 1.5;
+  }
+
+  tr:hover td { background: rgba(0,212,255,0.03); }
+
+  /* ─── HIGHLIGHT ─── */
+  .highlight { color: var(--accent3); font-weight: 400; }
+  .hl-blue { color: var(--accent1); }
+  .hl-green { color: var(--accent4); }
+  .hl-purple { color: var(--accent2); }
+
+  /* ─── SEARCH ─── */
+  .search-wrap {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  #search {
+    width: 100%;
+    background: rgba(0,212,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    outline: none;
+  }
+
+  #search::placeholder { color: var(--muted); }
+  #search:focus { border-color: var(--accent1); }
+
+  /* ─── MOBILE ─── */
+  @media (max-width: 768px) {
+    .app { flex-direction: column; }
+    nav { width: 100%; height: auto; position: relative; }
+    main { padding: 24px 20px; }
+    h1 { font-size: 42px; }
+  }
+
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent1));
+    z-index: 999;
+    transition: width 0.3s;
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 24px 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progress"></div>
+<canvas id="stars"></canvas>
+
+<header>
+  <div class="header-tag">// Physics — Class 12</div>
+  <h1>Wave Optics</h1>
+  <p class="subtitle">An interactive exploration of light as a wave phenomenon</p>
+</header>
+
+<div class="app">
+  <nav id="nav">
+    <div class="search-wrap">
+      <input id="search" type="text" placeholder="Search topics...">
+    </div>
+
+    <div class="nav-section">Foundations</div>
+    <a onclick="show('wave-optics')" class="active"><span class="dot"></span>Wave Optics Overview</a>
+    <a onclick="show('maxwell')"><span class="dot"></span>Maxwell's EM Theory</a>
+    <a onclick="show('wavefronts')"><span class="dot"></span>Wavefronts & Rays</a>
+    <a onclick="show('huygens')"><span class="dot"></span>Huygens' Principle</a>
+
+    <div class="nav-section">Wavefront Types</div>
+    <a onclick="show('spherical')"><span class="dot"></span>Spherical Wavefront</a>
+    <a onclick="show('cylindrical')"><span class="dot"></span>Cylindrical Wavefront</a>
+    <a onclick="show('plane')"><span class="dot"></span>Plane Wavefront</a>
+
+    <div class="nav-section">Reflection & Refraction</div>
+    <a onclick="show('reflection')"><span class="dot"></span>Reflection</a>
+    <a onclick="show('refraction')"><span class="dot"></span>Refraction</a>
+    <a onclick="show('laws-refraction')"><span class="dot"></span>Laws of Refraction</a>
+    <a onclick="show('plane-refraction')"><span class="dot"></span>Refraction of Plane Waves</a>
+    <a onclick="show('tir')"><span class="dot"></span>Total Internal Reflection</a>
+
+    <div class="nav-section">Interference</div>
+    <a onclick="show('coherent')"><span class="dot"></span>Coherent & Incoherent Waves</a>
+    <a onclick="show('interference')"><span class="dot"></span>Interference of Light</a>
+    <a onclick="show('sustained')"><span class="dot"></span>Sustained Interference</a>
+    <a onclick="show('youngs')"><span class="dot"></span>Young's Double Slit</a>
+
+    <div class="nav-section">Diffraction</div>
+    <a onclick="show('diffraction')"><span class="dot"></span>Diffraction</a>
+    <a onclick="show('resolving')"><span class="dot"></span>Resolving Power</a>
+
+    <div class="nav-section">Polarisation</div>
+    <a onclick="show('polarisation')"><span class="dot"></span>Polarisation</a>
+    <a onclick="show('pol-reflection')"><span class="dot"></span>Polarisation by Reflection</a>
+    <a onclick="show('pol-methods')"><span class="dot"></span>Methods of Plane Polarisation</a>
+    <a onclick="show('magnification')"><span class="dot"></span>Magnification</a>
+  </nav>
+
+  <main id="main">
+
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="topic active" id="t-wave-optics">
+      <div class="topic-header">
+        <div class="topic-number">// 01</div>
+        <h2>Wave Optics</h2>
+        <p class="topic-subtitle">The branch of optics that studies light as an electromagnetic wave</p>
+      </div>
+
+      <div class="card">
+        <h3>What is Wave Optics?</h3>
+        <p>Wave optics (also called physical optics) treats light as a wave phenomenon. Unlike ray optics (geometric optics), which uses straight rays, wave optics explains phenomena that rays cannot — such as <span class="highlight">interference, diffraction, and polarisation</span>.</p>
+        <p>In the 17th century, Christiaan Huygens proposed that light is a wave. This was later confirmed by Young's double-slit experiment, and ultimately united with Maxwell's electromagnetic theory.</p>
+      </div>
+
+      <div class="card">
+        <h3>Key Phenomena Explained by Wave Optics</h3>
+        <div class="key-points">
+          <h4>Wave Nature Reveals</h4>
+          <ul>
+            <li><strong>Interference</strong> — Superposition of two or more coherent waves</li>
+            <li><strong>Diffraction</strong> — Bending of light around edges and obstacles</li>
+            <li><strong>Polarisation</strong> — Transverse nature of light waves</li>
+            <li><strong>Dispersion</strong> — Wavelength-dependent speed in media</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Wave Parameters</h3>
+        <table>
+          <tr><th>Quantity</th><th>Symbol</th><th>SI Unit</th></tr>
+          <tr><td>Wavelength</td><td class="hl-blue">λ</td><td>metres (m)</td></tr>
+          <tr><td>Frequency</td><td class="hl-blue">ν</td><td>hertz (Hz)</td></tr>
+          <tr><td>Speed of light (vacuum)</td><td class="hl-blue">c</td><td>3 × 10⁸ m/s</td></tr>
+          <tr><td>Amplitude</td><td class="hl-blue">A</td><td>metres (m)</td></tr>
+          <tr><td>Intensity</td><td class="hl-blue">I</td><td>W/m²</td></tr>
+        </table>
+        <div class="formula">
+          c = νλ
+          <div class="label">Speed of light = frequency × wavelength</div>
+        </div>
+      </div>
+
+      <div class="demo-box">
+        <canvas id="waveCanvas" width="700" height="160"></canvas>
+        <div class="controls">
+          <div class="ctrl">
+            <label>WAVELENGTH</label>
+            <input type="range" id="wlSlider" min="20" max="80" value="40" oninput="updateWave()">
+            <span class="val" id="wlVal">40</span>
+          </div>
+          <div class="ctrl">
+            <label>AMPLITUDE</label>
+            <input type="range" id="ampSlider" min="10" max="60" value="35" oninput="updateWave()">
+            <span class="val" id="ampVal">35</span>
+          </div>
+        </div>
+        <div class="demo-label">Interactive Wave Visualiser</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="topic" id="t-maxwell">
+      <div class="topic-header">
+        <div class="topic-number">// 02</div>
+        <h2>Maxwell's Electromagnetic Theory</h2>
+        <p class="topic-subtitle">Light as a self-propagating electromagnetic wave</p>
+      </div>
+      <div class="card">
+        <h3>Maxwell's Prediction</h3>
+        <p>James Clerk Maxwell (1864) unified electricity and magnetism and showed that <span class="highlight">oscillating electric and magnetic fields can propagate as waves through space</span>. He predicted these waves travel at:</p>
+        <div class="formula">
+          c = 1 / √(ε₀μ₀) = 3 × 10⁸ m/s
+          <div class="label">Speed derived from electric and magnetic constants — exactly matching the measured speed of light!</div>
+        </div>
+        <p>This led Maxwell to conclude: <em>"Light is an electromagnetic disturbance propagated through the field according to electromagnetic laws."</em></p>
+      </div>
+      <div class="card">
+        <h3>Properties of EM Waves</h3>
+        <div class="key-points">
+          <h4>Key Properties</h4>
+          <ul>
+            <li>Electric field (E) and magnetic field (B) are <strong>perpendicular</strong> to each other and to the direction of propagation</li>
+            <li>They are <strong>transverse waves</strong></li>
+            <li>They require no medium — travel through vacuum</li>
+            <li>Ratio E/B = c (speed of light)</li>
+            <li>They carry energy and momentum</li>
+          </ul>
+        </div>
+        <div class="formula">
+          E = E₀ sin(kx − ωt) &nbsp;|&nbsp; B = B₀ sin(kx − ωt)
+          <div class="label">Electric and magnetic field components of an EM wave</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Maxwell's Four Equations</h3>
+        <table>
+          <tr><th>Equation</th><th>Meaning</th></tr>
+          <tr><td>∇·E = ρ/ε₀</td><td>Electric charges produce electric fields (Gauss's Law)</td></tr>
+          <tr><td>∇·B = 0</td><td>No magnetic monopoles exist</td></tr>
+          <tr><td>∇×E = −∂B/∂t</td><td>Changing B creates E (Faraday's Law)</td></tr>
+          <tr><td>∇×B = μ₀J + μ₀ε₀ ∂E/∂t</td><td>Currents and changing E create B (Ampere-Maxwell)</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="topic" id="t-wavefronts">
+      <div class="topic-header">
+        <div class="topic-number">// 03</div>
+        <h2>Wavefronts & Rays</h2>
+        <p class="topic-subtitle">Geometric representation of wave propagation</p>
+      </div>
+      <div class="card">
+        <h3>What is a Wavefront?</h3>
+        <p>A <span class="highlight">wavefront</span> is the locus of all points in a medium that are vibrating in the same phase at a given instant. It is a surface of constant phase.</p>
+        <p>Think of dropping a stone in water — the circular ripples emanating outward represent wavefronts. In 3D, these become spherical surfaces.</p>
+      </div>
+      <div class="card">
+        <h3>Rays</h3>
+        <p>A <span class="highlight">ray</span> is a line drawn perpendicular (normal) to the wavefront in the direction of propagation of energy. Rays represent the path of light, while wavefronts represent the phase.</p>
+        <div class="key-points">
+          <h4>Relationship</h4>
+          <ul>
+            <li>Rays are always perpendicular to wavefronts</li>
+            <li>Energy flows along the direction of rays</li>
+            <li>Wavefronts move in the direction of rays</li>
+          </ul>
+        </div>
+      </div>
+      <div class="demo-box">
+        <canvas id="wavefrontCanvas" width="700" height="220"></canvas>
+        <div class="demo-label">Wavefronts and Rays — Spherical Source</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="topic" id="t-huygens">
+      <div class="topic-header">
+        <div class="topic-number">// 04</div>
+        <h2>Huygens' Principle</h2>
+        <p class="topic-subtitle">Every point on a wavefront is a source of secondary wavelets</p>
+      </div>
+      <div class="card">
+        <h3>The Principle</h3>
+        <p>Christiaan Huygens (1678) proposed a geometrical method to determine the shape of a wavefront at a later time from its earlier position:</p>
+        <div class="key-points">
+          <h4>Statement</h4>
+          <ul>
+            <li>Every point on a given wavefront acts as a <strong>source of secondary wavelets</strong></li>
+            <li>These secondary wavelets spread out in all directions with the <strong>same speed</strong> as the original wave</li>
+            <li>The new wavefront at a later time is the <strong>common tangent (envelope)</strong> to all secondary wavelets</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Mathematical Form</h3>
+        <p>If a wavefront is at position W₁ at time t = 0, then after a time Δt, each point on W₁ acts as a new source. The radius of each secondary wavelet is:</p>
+        <div class="formula">
+          r = v · Δt
+          <div class="label">where v = speed of wave in the medium</div>
+        </div>
+        <p>The envelope of all these wavelets gives the new wavefront W₂.</p>
+      </div>
+      <div class="card">
+        <h3>Applications of Huygens' Principle</h3>
+        <div class="key-points">
+          <h4>Explains</h4>
+          <ul>
+            <li>Law of reflection of light</li>
+            <li>Snell's law (refraction)</li>
+            <li>Diffraction around corners</li>
+            <li>Interference of waves</li>
+          </ul>
+        </div>
+      </div>
+      <div class="demo-box">
+        <canvas id="huygensCanvas" width="700" height="220"></canvas>
+        <div class="demo-label">Huygens' Secondary Wavelets — Animated</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="topic" id="t-spherical">
+      <div class="topic-header">
+        <div class="topic-number">// 05</div>
+        <h2>Spherical Wavefront</h2>
+        <p class="topic-subtitle">Emitted by a point source radiating in all directions</p>
+      </div>
+      <div class="card">
+        <h3>Definition</h3>
+        <p>A <span class="highlight">spherical wavefront</span> is produced by a <strong>point source</strong> of light. The waves spread out equally in all directions from the source, forming concentric spheres.</p>
+      </div>
+      <div class="card">
+        <h3>Characteristics</h3>
+        <div class="key-points">
+          <h4>Properties</h4>
+          <ul>
+            <li>Shape: <strong>concentric spheres</strong> centered at the source</li>
+            <li>Rays are radially outward from the source</li>
+            <li>As distance increases, wavefront curvature <strong>decreases</strong></li>
+            <li>At very large distances, the surface appears flat → plane wavefront</li>
+            <li>Intensity ∝ 1/r² (inverse square law)</li>
+          </ul>
+        </div>
+        <div class="formula">
+          I = P / (4πr²)
+          <div class="label">Intensity from a point source at distance r</div>
+        </div>
+      </div>
+      <div class="demo-box">
+        <canvas id="sphericalCanvas" width="700" height="220"></canvas>
+        <div class="demo-label">Spherical Wavefront — Point Source</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="topic" id="t-cylindrical">
+      <div class="topic-header">
+        <div class="topic-number">// 06</div>
+        <h2>Cylindrical Wavefront</h2>
+        <p class="topic-subtitle">Emitted by a line source</p>
+      </div>
+      <div class="card">
+        <h3>Definition</h3>
+        <p>A <span class="highlight">cylindrical wavefront</span> is produced by a <strong>linear source</strong> of light (a long, narrow slit or filament). The waves spread outward in circles in the plane perpendicular to the line source, forming cylinders.</p>
+      </div>
+      <div class="card">
+        <h3>Characteristics</h3>
+        <div class="key-points">
+          <h4>Properties</h4>
+          <ul>
+            <li>Shape: <strong>co-axial cylinders</strong> with the line source as axis</li>
+            <li>Intensity ∝ 1/r (inverse first-power law)</li>
+            <li>In cross-section, rays appear as spokes of a wheel</li>
+            <li>Example: Light from a long fluorescent tube, a narrow slit illuminated uniformly</li>
+          </ul>
+        </div>
+        <div class="formula">
+          I ∝ 1/r
+          <div class="label">Intensity decreases as 1/r for a cylindrical wavefront</div>
+        </div>
+      </div>
+      <div class="demo-box">
+        <canvas id="cylindricalCanvas" width="700" height="220"></canvas>
+        <div class="demo-label">Cylindrical Wavefront — Line Source (Cross-section)</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="topic" id="t-plane">
+      <div class="topic-header">
+        <div class="topic-number">// 07</div>
+        <h2>Plane Wavefront</h2>
+        <p class="topic-subtitle">From a source at infinity — parallel rays</p>
+      </div>
+      <div class="card">
+        <h3>Definition</h3>
+        <p>A <span class="highlight">plane wavefront</span> is produced by a <strong>source at infinity</strong> or practically by a point source placed at the focal point of a convex lens. The wavefront is a flat plane, and all rays are parallel.</p>
+      </div>
+      <div class="card">
+        <h3>Characteristics</h3>
+        <div class="key-points">
+          <h4>Properties</h4>
+          <ul>
+            <li>Shape: <strong>flat planes</strong> perpendicular to direction of propagation</li>
+            <li>All rays are parallel — no divergence</li>
+            <li>Intensity is uniform and doesn't diminish with distance (theoretically)</li>
+            <li>Sunlight is approximately a plane wavefront when it reaches Earth</li>
+            <li>Used in parallel beam optical systems and lasers</li>
+          </ul>
+        </div>
+      </div>
+      <div class="demo-box">
+        <canvas id="planeCanvas" width="700" height="180"></canvas>
+        <div class="demo-label">Plane Wavefront — Parallel Rays</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="topic" id="t-reflection">
+      <div class="topic-header">
+        <div class="topic-number">// 08</div>
+        <h2>Reflection</h2>
+        <p class="topic-subtitle">Huygens' explanation of the law of reflection</p>
+      </div>
+      <div class="card">
+        <h3>Laws of Reflection</h3>
+        <div class="key-points">
+          <h4>Two Laws</h4>
+          <ul>
+            <li>The angle of incidence = angle of reflection (∠i = ∠r)</li>
+            <li>The incident ray, reflected ray, and normal at the point of incidence — all lie in the same plane</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Huygens' Derivation of Reflection</h3>
+        <p>Consider a plane wavefront AB incident on a reflecting surface. When point A touches the mirror, point B is still at distance c·t from the mirror. Using Huygens' principle:</p>
+        <p>Secondary wavelets from A spread out while B reaches the mirror. The envelope of these gives the reflected wavefront, proving <span class="highlight">∠i = ∠r</span>.</p>
+        <div class="formula">
+          i = r &nbsp;&nbsp;(Angle of incidence = Angle of reflection)
+        </div>
+      </div>
+      <div class="demo-box">
+        <canvas id="reflectionCanvas" width="700" height="220"></canvas>
+        <div class="demo-label">Reflection of a Plane Wavefront</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="topic" id="t-refraction">
+      <div class="topic-header">
+        <div class="topic-number">// 09</div>
+        <h2>Refraction</h2>
+        <p class="topic-subtitle">Change in wave speed at a boundary between two media</p>
+      </div>
+      <div class="card">
+        <h3>What is Refraction?</h3>
+        <p>When a wave passes from one medium to another, its <span class="highlight">speed changes</span>. This change in speed causes a change in the direction of propagation — this is refraction.</p>
+        <p>The wave's <strong>frequency remains unchanged</strong>, but its wavelength changes proportionally to its speed.</p>
+      </div>
+      <div class="card">
+        <h3>Refractive Index</h3>
+        <div class="formula">
+          n = c/v = sin i / sin r
+          <div class="label">n = refractive index, c = speed in vacuum, v = speed in medium</div>
+        </div>
+        <p>A denser medium (higher n) slows light down, bending the ray toward the normal. A rarer medium speeds light up, bending it away from the normal.</p>
+      </div>
+      <div class="demo-box">
+        <canvas id="refractionCanvas" width="700" height="220"></canvas>
+        <div class="demo-label">Refraction at a Boundary</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="topic" id="t-laws-refraction">
+      <div class="topic-header">
+        <div class="topic-number">// 10</div>
+        <h2>Laws of Refraction</h2>
+        <p class="topic-subtitle">Snell's Law and the geometry of refraction</p>
+      </div>
+      <div class="card">
+        <h3>First Law of Refraction</h3>
+        <p>The incident ray, refracted ray, and normal at the point of incidence all lie in the <span class="highlight">same plane</span>.</p>
+      </div>
+      <div class="card">
+        <h3>Second Law — Snell's Law</h3>
+        <p>The ratio of the sine of the angle of incidence to the sine of the angle of refraction is a constant for a given pair of media:</p>
+        <div class="formula">
+          n₁ sin θ₁ = n₂ sin θ₂
+          <div class="label">Snell's Law — μ₁ sin i = μ₂ sin r</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Huygens' Derivation of Snell's Law</h3>
+        <p>Consider a plane wavefront AB incident on the interface at angle i. Time for B to reach the surface = BC/v₁. In this time, A travels a distance AD = v₂·(BC/v₁) in medium 2.</p>
+        <div class="formula">
+          sin i / sin r = v₁ / v₂ = n₂ / n₁
+          <div class="label">Derived from Huygens' Construction</div>
+        </div>
+        <div class="key-points">
+          <h4>Key Insight</h4>
+          <ul>
+            <li>If n₂ > n₁ (denser medium), then v₂ &lt; v₁ and r &lt; i (ray bends toward normal)</li>
+            <li>If n₂ &lt; n₁ (rarer medium), then v₂ > v₁ and r > i (ray bends away from normal)</li>
+            <li>Frequency never changes during refraction</li>
+            <li>λ₂/λ₁ = v₂/v₁ = n₁/n₂</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="topic" id="t-plane-refraction">
+      <div class="topic-header">
+        <div class="topic-number">// 11</div>
+        <h2>Refraction of Plane Waves</h2>
+        <p class="topic-subtitle">Using Huygens' construction at a flat interface</p>
+      </div>
+      <div class="card">
+        <h3>Construction</h3>
+        <p>When a plane wavefront hits a flat interface between two media obliquely, different parts of the wavefront enter the new medium at different times. The part that enters first slows down (or speeds up) first, causing the wavefront to tilt — this is refraction.</p>
+        <div class="key-points">
+          <h4>Steps</h4>
+          <ul>
+            <li>Draw incident plane wavefront AB hitting the surface</li>
+            <li>When A touches the surface, B is still at distance BC from it</li>
+            <li>Time for B to reach surface: t = BC/v₁</li>
+            <li>In same time, A has secondary wavelet of radius AD = v₂·t in medium 2</li>
+            <li>Draw common tangent to all secondary wavelets → refracted wavefront CD</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Result</h3>
+        <div class="formula">
+          sin i / sin r = BC / AD = v₁t / v₂t = v₁/v₂ = n₂/n₁
+        </div>
+        <p>This is exactly Snell's Law, derived purely from wave theory without any empirical assumptions.</p>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="topic" id="t-tir">
+      <div class="topic-header">
+        <div class="topic-number">// 12</div>
+        <h2>Total Internal Reflection</h2>
+        <p class="topic-subtitle">When light cannot escape a denser medium</p>
+      </div>
+      <div class="card">
+        <h3>Conditions</h3>
+        <p>Total Internal Reflection (TIR) occurs when:</p>
+        <div class="key-points">
+          <h4>Both Conditions Must Be Met</h4>
+          <ul>
+            <li>Light must travel from a <strong>denser to a rarer</strong> medium (e.g., glass to air)</li>
+            <li>The angle of incidence must exceed the <strong>critical angle</strong> (θ > θc)</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Critical Angle</h3>
+        <p>The critical angle θc is the angle of incidence in the denser medium for which the angle of refraction in the rarer medium is 90°:</p>
+        <div class="formula">
+          sin θc = n₂ / n₁ &nbsp;=&nbsp; 1/n (for air/vacuum as second medium)
+          <div class="label">For glass-air: θc ≈ 42°</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Applications</h3>
+        <div class="key-points">
+          <h4>Real-World Uses</h4>
+          <ul>
+            <li><strong>Optical fibres</strong> — Light travels long distances by repeated TIR</li>
+            <li><strong>Diamonds</strong> — Cut to exploit TIR for brilliance and sparkle</li>
+            <li><strong>Periscopes and prism binoculars</strong></li>
+            <li><strong>Endoscopes</strong> in medical imaging</li>
+            <li><strong>Mirage</strong> formation in deserts and on roads</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="topic" id="t-coherent">
+      <div class="topic-header">
+        <div class="topic-number">// 13</div>
+        <h2>Coherent & Incoherent Waves</h2>
+        <p class="topic-subtitle">The prerequisite for stable interference</p>
+      </div>
+      <div class="card">
+        <h3>Coherent Sources</h3>
+        <p><span class="highlight">Coherent sources</span> are those that emit waves with the same frequency and a <strong>constant phase difference</strong> (which may be zero). This is essential for producing a stable interference pattern.</p>
+        <div class="key-points">
+          <h4>Requirements</h4>
+          <ul>
+            <li>Same frequency (or wavelength)</li>
+            <li>Constant phase relationship over time</li>
+            <li>Preferably same amplitude for best contrast</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Incoherent Sources</h3>
+        <p><span class="highlight">Incoherent sources</span> emit waves where the phase difference changes randomly with time. No stable interference pattern is possible.</p>
+        <p>Two separate bulbs, two independent lasers, or two different points of an extended source are incoherent relative to each other.</p>
+        <table>
+          <tr><th>Property</th><th>Coherent</th><th>Incoherent</th></tr>
+          <tr><td>Phase difference</td><td>Constant</td><td>Random/changing</td></tr>
+          <tr><td>Frequency</td><td>Same</td><td>May differ</td></tr>
+          <tr><td>Interference</td><td>Stable pattern</td><td>No stable pattern</td></tr>
+          <tr><td>Example</td><td>Laser, two slits from same source</td><td>Two bulbs, sun</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Addition of Waves</h3>
+        <p>When two waves of the same frequency superpose, the resultant amplitude depends on their phase difference δ:</p>
+        <div class="formula">
+          I = I₁ + I₂ + 2√(I₁I₂) cos δ
+          <div class="label">Resultant intensity with phase difference δ</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="topic" id="t-interference">
+      <div class="topic-header">
+        <div class="topic-number">// 14</div>
+        <h2>Interference of Light</h2>
+        <p class="topic-subtitle">Superposition of two coherent waves</p>
+      </div>
+      <div class="card">
+        <h3>Principle of Superposition</h3>
+        <p>When two or more waves overlap at a point, the resultant displacement is the <span class="highlight">algebraic sum</span> of individual displacements:</p>
+        <div class="formula">y = y₁ + y₂ = A₁ sin(ωt) + A₂ sin(ωt + δ)</div>
+      </div>
+      <div class="card">
+        <h3>Types of Interference</h3>
+        <div class="key-points">
+          <h4>Constructive Interference</h4>
+          <ul>
+            <li>Phase difference δ = 0, 2π, 4π, … (even multiples of π)</li>
+            <li>Path difference Δ = 0, λ, 2λ, 3λ, … (nλ)</li>
+            <li>Resultant amplitude = A₁ + A₂ (maximum)</li>
+            <li>I_max = (√I₁ + √I₂)²</li>
+          </ul>
+        </div>
+        <div class="key-points">
+          <h4>Destructive Interference</h4>
+          <ul>
+            <li>Phase difference δ = π, 3π, 5π, … (odd multiples of π)</li>
+            <li>Path difference Δ = λ/2, 3λ/2, 5λ/2, … ((2n−1)λ/2)</li>
+            <li>Resultant amplitude = |A₁ − A₂| (minimum)</li>
+            <li>I_min = (√I₁ − √I₂)²</li>
+          </ul>
+        </div>
+      </div>
+      <div class="demo-box">
+        <canvas id="interferenceCanvas" width="700" height="180"></canvas>
+        <div class="controls">
+          <div class="ctrl">
+            <label>PHASE DIFF (δ)</label>
+            <input type="range" id="phaseSlider" min="0" max="628" value="0" oninput="updateInterference()">
+            <span class="val" id="phaseVal">0</span>
+          </div>
+        </div>
+        <div class="demo-label">Superposition — Drag slider to change phase difference</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="topic" id="t-sustained">
+      <div class="topic-header">
+        <div class="topic-number">// 15</div>
+        <h2>Conditions for Sustained Interference</h2>
+        <p class="topic-subtitle">What makes interference patterns stable and observable</p>
+      </div>
+      <div class="card">
+        <h3>Essential Conditions</h3>
+        <div class="key-points">
+          <h4>For Sustained (Stable) Interference</h4>
+          <ul>
+            <li>Sources must be <strong>coherent</strong> — same frequency and constant phase difference</li>
+            <li>Sources must be <strong>monochromatic</strong> — single wavelength gives sharp fringes</li>
+            <li>Sources must be <strong>narrow</strong> — broad sources wash out fringes</li>
+            <li>Sources must be <strong>close together</strong> — widely spaced sources give fringes too close to resolve</li>
+            <li>Amplitudes should be <strong>nearly equal</strong> for good contrast (visibility)</li>
+            <li>The two sources must emit light in the <strong>same state of polarisation</strong></li>
+          </ul>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Fringe Visibility (Contrast)</h3>
+        <div class="formula">
+          V = (I_max − I_min) / (I_max + I_min)
+          <div class="label">Visibility V = 1 (perfect contrast) when I₁ = I₂ and sources are coherent</div>
+        </div>
+        <p>When I₁ = I₂: I_max = 4I₀, I_min = 0, giving V = 1 (maximum contrast).</p>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="topic" id="t-youngs">
+      <div class="topic-header">
+        <div class="topic-number">// 16</div>
+        <h2>Young's Double Slit Experiment</h2>
+        <p class="topic-subtitle">The landmark proof of the wave nature of light</p>
+      </div>
+      <div class="card">
+        <h3>Setup</h3>
+        <p>Thomas Young (1801) divided a single monochromatic light source into two coherent sources by passing it through two closely spaced slits S₁ and S₂. The light from these two slits interferes on a screen, producing alternating bright and dark <span class="highlight">fringes</span>.</p>
+      </div>
+      <div class="card">
+        <h3>Path Difference</h3>
+        <div class="formula">
+          Δ = S₂P − S₁P = yd/D
+          <div class="label">y = distance of point P from centre, d = slit separation, D = slit-to-screen distance</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Fringe Positions</h3>
+        <table>
+          <tr><th>Type</th><th>Condition</th><th>Position</th></tr>
+          <tr><td>Bright fringe (maxima)</td><td>Δ = nλ</td><td>y = nλD/d</td></tr>
+          <tr><td>Dark fringe (minima)</td><td>Δ = (2n-1)λ/2</td><td>y = (2n-1)λD/2d</td></tr>
+        </table>
+        <div class="formula">
+          β = λD/d
+          <div class="label">Fringe width β — distance between consecutive bright (or dark) fringes</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Intensity Distribution</h3>
+        <div class="formula">
+          I = 4I₀ cos²(δ/2) &nbsp;&nbsp;where δ = 2πyd / λD
+        </div>
+      </div>
+      <div class="demo-box">
+        <canvas id="youngsCanvas" width="700" height="220"></canvas>
+        <div class="controls">
+          <div class="ctrl">
+            <label>SLIT SEP (d)</label>
+            <input type="range" id="dSlider" min="5" max="30" value="15" oninput="updateYoungs()">
+            <span class="val" id="dVal">15</span>
+          </div>
+          <div class="ctrl">
+            <label>WAVELENGTH</label>
+            <input type="range" id="yWlSlider" min="15" max="40" value="22" oninput="updateYoungs()">
+            <span class="val" id="yWlVal">22</span>
+          </div>
+        </div>
+        <div class="demo-label">Young's Double Slit — Interactive Fringe Pattern</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="topic" id="t-diffraction">
+      <div class="topic-header">
+        <div class="topic-number">// 17</div>
+        <h2>Diffraction</h2>
+        <p class="topic-subtitle">Bending of waves around obstacles and through apertures</p>
+      </div>
+      <div class="card">
+        <h3>What is Diffraction?</h3>
+        <p><span class="highlight">Diffraction</span> is the phenomenon in which waves bend around the edges of an obstacle or spread out after passing through a narrow opening. It occurs for all waves (sound, water, light) but is most noticeable when the obstacle size is comparable to the wavelength.</p>
+      </div>
+      <div class="card">
+        <h3>Single Slit Diffraction</h3>
+        <p>When light passes through a single slit of width a, a diffraction pattern forms on a screen with a <strong>broad central maximum</strong> and alternating minima and secondary maxima.</p>
+        <div class="formula">
+          Minima: a sin θ = nλ &nbsp;(n = ±1, ±2, ...)
+          <div class="label">Angular position of dark fringes in single-slit diffraction</div>
+        </div>
+        <div class="formula">
+          Width of central maximum = 2λD/a
+          <div class="label">D = distance to screen, a = slit width</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Diffraction vs Interference</h3>
+        <table>
+          <tr><th>Property</th><th>Diffraction</th><th>Interference</th></tr>
+          <tr><td>Origin</td><td>Single slit / obstacle</td><td>Two or more slits</td></tr>
+          <tr><td>Fringe width</td><td>Non-uniform</td><td>Uniform</td></tr>
+          <tr><td>Central fringe</td><td>Bright & wide</td><td>Bright (same width)</td></tr>
+          <tr><td>Minima intensity</td><td>Exactly zero</td><td>Exactly zero (equal amps)</td></tr>
+        </table>
+      </div>
+      <div class="demo-box">
+        <canvas id="diffractionCanvas" width="700" height="180"></canvas>
+        <div class="controls">
+          <div class="ctrl">
+            <label>SLIT WIDTH</label>
+            <input type="range" id="slitSlider" min="1" max="10" value="3" oninput="updateDiffraction()">
+            <span class="val" id="slitVal">3</span>
+          </div>
+        </div>
+        <div class="demo-label">Single Slit Diffraction Pattern</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="topic" id="t-resolving">
+      <div class="topic-header">
+        <div class="topic-number">// 18</div>
+        <h2>Resolving Power of Optical Instruments</h2>
+        <p class="topic-subtitle">The ability to distinguish between closely spaced objects</p>
+      </div>
+      <div class="card">
+        <h3>Rayleigh's Criterion</h3>
+        <p>Lord Rayleigh proposed that two point sources are <span class="highlight">just resolved</span> when the central maximum of the diffraction pattern of one coincides with the first minimum of the other.</p>
+        <div class="formula">
+          θ_min = 1.22 λ / D
+          <div class="label">Minimum angular separation for resolution; D = aperture diameter</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Resolving Power of a Telescope</h3>
+        <div class="formula">
+          RP = D / (1.22 λ)
+          <div class="label">Larger aperture → better resolution. Use shorter wavelengths (e.g. blue light) for finer detail.</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Resolving Power of a Microscope</h3>
+        <div class="formula">
+          RP = 2n sin θ / λ = 2 (NA) / λ
+          <div class="label">NA = Numerical Aperture = n sin θ; n = refractive index of medium between lens and object</div>
+        </div>
+        <div class="key-points">
+          <h4>To Increase Resolving Power</h4>
+          <ul>
+            <li>Use shorter wavelengths (UV, X-rays, electron beams)</li>
+            <li>Increase numerical aperture (use immersion oil, n > 1)</li>
+            <li>For telescopes: increase lens/mirror diameter</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="topic" id="t-polarisation">
+      <div class="topic-header">
+        <div class="topic-number">// 19</div>
+        <h2>Polarisation</h2>
+        <p class="topic-subtitle">Proof that light is a transverse wave</p>
+      </div>
+      <div class="card">
+        <h3>What is Polarisation?</h3>
+        <p>An ordinary light source emits waves with electric field vibrations in <strong>all planes</strong> perpendicular to the direction of propagation. When these vibrations are restricted to a <span class="highlight">single plane</span>, the light is called <strong>plane-polarised</strong> (or linearly polarised).</p>
+        <p>Polarisation is possible <em>only for transverse waves</em>, which is why it proves light is transverse.</p>
+      </div>
+      <div class="card">
+        <h3>Types</h3>
+        <table>
+          <tr><th>Type</th><th>Description</th></tr>
+          <tr><td>Unpolarised</td><td>Vibrations in all planes equally (ordinary light)</td></tr>
+          <tr><td>Plane polarised</td><td>Vibrations restricted to one plane only</td></tr>
+          <tr><td>Circularly polarised</td><td>Electric vector rotates in a circle</td></tr>
+          <tr><td>Elliptically polarised</td><td>Electric vector traces an ellipse</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Malus's Law</h3>
+        <p>When plane-polarised light passes through an analyser (a second polaroid), the transmitted intensity depends on the angle θ between the polariser and analyser:</p>
+        <div class="formula">
+          I = I₀ cos²θ
+          <div class="label">Malus's Law — θ is angle between transmission axes</div>
+        </div>
+        <p>At θ = 0°: I = I₀ (maximum). At θ = 90°: I = 0 (complete extinction).</p>
+      </div>
+      <div class="demo-box">
+        <canvas id="polarCanvas" width="700" height="180"></canvas>
+        <div class="controls">
+          <div class="ctrl">
+            <label>ANALYSER ANGLE θ</label>
+            <input type="range" id="polarSlider" min="0" max="180" value="0" oninput="updatePolarisation()">
+            <span class="val" id="polarVal">0°</span>
+          </div>
+        </div>
+        <div class="demo-label">Malus's Law — Intensity vs Analyser Angle</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="topic" id="t-pol-reflection">
+      <div class="topic-header">
+        <div class="topic-number">// 20</div>
+        <h2>Polarisation by Reflection</h2>
+        <p class="topic-subtitle">Brewster's Law — the magic angle</p>
+      </div>
+      <div class="card">
+        <h3>Brewster's Angle</h3>
+        <p>When unpolarised light is reflected from a surface at a specific angle (Brewster's angle θ_B), the <span class="highlight">reflected light is completely plane polarised</span> with its electric field vibrating parallel to the surface (perpendicular to the plane of incidence).</p>
+        <div class="formula">
+          tan θ_B = n₂ / n₁ = n (for air-glass interface)
+          <div class="label">Brewster's Law. For glass (n ≈ 1.5): θ_B ≈ 56°</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Key Observation</h3>
+        <p>At Brewster's angle, the <strong>reflected and refracted rays are perpendicular</strong> to each other: θ_B + θ_r = 90°</p>
+        <div class="key-points">
+          <h4>Why It Works</h4>
+          <ul>
+            <li>Molecules in the glass can only re-radiate perpendicular to their oscillation direction</li>
+            <li>At Brewster's angle, p-polarisation (parallel to plane of incidence) cannot be reflected</li>
+            <li>The refracted ray is partially polarised (contains both components)</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Applications</h3>
+        <div class="key-points">
+          <h4>Uses</h4>
+          <ul>
+            <li><strong>Camera polarising filters</strong> — reduce glare from water/glass</li>
+            <li><strong>Sunglasses</strong> — polarised lenses block horizontally polarised glare</li>
+            <li><strong>LCD screens</strong> — use polarised light</li>
+            <li><strong>Laser windows</strong> — Brewster windows minimise reflection losses</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="topic" id="t-pol-methods">
+      <div class="topic-header">
+        <div class="topic-number">// 21</div>
+        <h2>Methods of Obtaining Plane Polarised Light</h2>
+        <p class="topic-subtitle">Different ways to polarise light</p>
+      </div>
+      <div class="card">
+        <h3>1. By Reflection (Brewster's Method)</h3>
+        <p>Reflecting light at Brewster's angle from a glass or water surface. The reflected beam is completely plane-polarised.</p>
+      </div>
+      <div class="card">
+        <h3>2. By Refraction (Pile of Plates)</h3>
+        <p>Passing light through a pile of glass plates at Brewster's angle. Each refraction polarises a little more, and after enough plates the transmitted beam is significantly polarised.</p>
+      </div>
+      <div class="card">
+        <h3>3. By Selective Absorption (Using Polaroids)</h3>
+        <p>Polaroid sheets contain long-chain polymer molecules aligned in one direction. They absorb one component of light (the one with E-field along the chains) and transmit the perpendicular component — producing plane-polarised light.</p>
+        <div class="key-points">
+          <h4>Common Polaroid Materials</h4>
+          <ul>
+            <li>H-sheet Polaroid (iodine-doped polyvinyl alcohol)</li>
+            <li>Calcite / Tourmaline crystals (natural selective absorption)</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card">
+        <h3>4. By Double Refraction (Birefringence)</h3>
+        <p>Certain crystals like <strong>calcite (Iceland spar)</strong> split an incident ray into two rays — the ordinary ray (o-ray) and the extraordinary ray (e-ray). Both rays are plane-polarised, vibrating perpendicular to each other. A Nicol prism exploits this to isolate one polarised beam.</p>
+      </div>
+      <div class="card">
+        <h3>5. By Scattering</h3>
+        <p>When sunlight scatters off air molecules (Rayleigh scattering), the scattered light perpendicular to the sun is partially polarised. This is why the blue sky seen at 90° to the sun is polarised.</p>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="topic" id="t-magnification">
+      <div class="topic-header">
+        <div class="topic-number">// 22</div>
+        <h2>Magnification</h2>
+        <p class="topic-subtitle">The enlargement produced by optical instruments</p>
+      </div>
+      <div class="card">
+        <h3>Linear (Transverse) Magnification</h3>
+        <div class="formula">
+          m = h_i / h_o = v / u
+          <div class="label">h_i = image height, h_o = object height, v = image distance, u = object distance</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Angular Magnification</h3>
+        <p>Used for optical instruments like microscopes and telescopes where the image cannot be measured directly:</p>
+        <div class="formula">
+          M = β / α
+          <div class="label">β = angle subtended by image at eye, α = angle subtended by object at unaided eye</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Magnification of Common Instruments</h3>
+        <table>
+          <tr><th>Instrument</th><th>Formula</th><th>Notes</th></tr>
+          <tr><td>Simple microscope</td><td>M = D/f (or 1 + D/f)</td><td>D = 25 cm (least dist. of distinct vision)</td></tr>
+          <tr><td>Compound microscope</td><td>M = m_o × M_e = (L/f_o) × (D/f_e)</td><td>L = tube length</td></tr>
+          <tr><td>Astronomical telescope</td><td>M = f_o / f_e</td><td>Normal adjustment</td></tr>
+          <tr><td>Reflecting telescope</td><td>M = f_o / f_e</td><td>Uses concave mirror as objective</td></tr>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// STARS BACKGROUND
+// ═══════════════════════════════════════════════════
+(function() {
+  const c = document.getElementById('stars');
+  const ctx = c.getContext('2d');
+  c.width = window.innerWidth;
+  c.height = window.innerHeight;
+
+  const stars = Array.from({length: 200}, () => ({
+    x: Math.random() * c.width,
+    y: Math.random() * c.height,
+    r: Math.random() * 1.2,
+    a: Math.random(),
+    speed: 0.003 + Math.random() * 0.007
+  }));
+
+  function draw() {
+    ctx.clearRect(0,0,c.width,c.height);
+    stars.forEach(s => {
+      s.a += s.speed;
+      const alpha = 0.3 + 0.5 * Math.abs(Math.sin(s.a));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(180,200,255,${alpha})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+  window.addEventListener('resize', () => { c.width = window.innerWidth; c.height = window.innerHeight; });
+})();
+
+// ═══════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════
+const topicMap = {
+  'wave-optics': 't-wave-optics',
+  'maxwell': 't-maxwell',
+  'wavefronts': 't-wavefronts',
+  'huygens': 't-huygens',
+  'spherical': 't-spherical',
+  'cylindrical': 't-cylindrical',
+  'plane': 't-plane',
+  'reflection': 't-reflection',
+  'refraction': 't-refraction',
+  'laws-refraction': 't-laws-refraction',
+  'plane-refraction': 't-plane-refraction',
+  'tir': 't-tir',
+  'coherent': 't-coherent',
+  'interference': 't-interference',
+  'sustained': 't-sustained',
+  'youngs': 't-youngs',
+  'diffraction': 't-diffraction',
+  'resolving': 't-resolving',
+  'polarisation': 't-polarisation',
+  'pol-reflection': 't-pol-reflection',
+  'pol-methods': 't-pol-methods',
+  'magnification': 't-magnification',
+};
+
+function show(key) {
+  document.querySelectorAll('.topic').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+  const el = document.getElementById(topicMap[key]);
+  if (el) el.classList.add('active');
+  event && event.currentTarget && event.currentTarget.classList.add('active');
+  drawCanvases();
+  window.scrollTo(0, 0);
+
+  // update active link properly
+  document.querySelectorAll('nav a').forEach(a => {
+    if (a.getAttribute('onclick') && a.getAttribute('onclick').includes(`'${key}'`)) {
+      a.classList.add('active');
+    }
+  });
+}
+
+// Search
+document.getElementById('search').addEventListener('input', function() {
+  const q = this.value.toLowerCase();
+  document.querySelectorAll('nav a').forEach(a => {
+    const text = a.textContent.toLowerCase();
+    a.style.display = q === '' || text.includes(q) ? '' : 'none';
+  });
+});
+
+// ═══════════════════════════════════════════════════
+// CANVAS UTILITIES
+// ═══════════════════════════════════════════════════
+function clearCanvas(canvas, bg='#020408') {
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  return ctx;
+}
+
+// Wave Canvas
+function drawWave() {
+  const canvas = document.getElementById('waveCanvas');
+  if (!canvas) return;
+  const ctx = clearCanvas(canvas);
+  const wl = parseInt(document.getElementById('wlSlider').value);
+  const amp = parseInt(document.getElementById('ampSlider').value);
+  document.getElementById('wlVal').textContent = wl;
+  document.getElementById('ampVal').textContent = amp;
+
+  const W = canvas.width, H = canvas.height, cy = H/2;
+  ctx.strokeStyle = '#00d4ff';
+  ctx.lineWidth = 2;
+  ctx.shadowBlur = 10;
+  ctx.shadowColor = '#00d4ff';
+  ctx.beginPath();
+  for(let x=0; x<W; x++) {
+    const y = cy + amp * Math.sin((x/wl) * Math.PI * 2);
+    x===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+
+  // axis
+  ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+  ctx.lineWidth = 1;
+  ctx.shadowBlur = 0;
+  ctx.beginPath();
+  ctx.moveTo(0,cy); ctx.lineTo(W,cy);
+  ctx.stroke();
+}
+
+function updateWave() { drawWave(); }
+
+// Wavefront Canvas
+function drawWavefront() {
+  const canvas = document.getElementById('wavefrontCanvas');
+  if (!canvas) return;
+  const ctx = clearCanvas(canvas);
+  const W=canvas.width, H=canvas.height;
+  const cx=60, cy=H/2;
+
+  ctx.strokeStyle = '#00d4ff';
+  ctx.lineWidth = 1.5;
+  [80,130,180,230,280,330,380].forEach((r,i) => {
+    ctx.globalAlpha = 0.8 - i*0.08;
+    ctx.beginPath();
+    ctx.arc(cx,cy,r,0,Math.PI*2);
+    ctx.stroke();
+  });
+  ctx.globalAlpha = 1;
+
+  // rays
+  ctx.strokeStyle = '#ff6b35';
+  ctx.lineWidth = 1;
+  const angles = [-60,-30,0,30,60];
+  angles.forEach(a => {
+    const rad = a * Math.PI/180;
+    ctx.beginPath();
+    ctx.moveTo(cx,cy);
+    ctx.lineTo(cx + 380*Math.cos(rad), cy + 380*Math.sin(rad));
+    ctx.stroke();
+  });
+
+  ctx.fillStyle = '#ff6b35';
+  ctx.beginPath(); ctx.arc(cx,cy,5,0,Math.PI*2); ctx.fill();
+
+  ctx.fillStyle = '#00d4ff';
+  ctx.font = '11px JetBrains Mono, monospace';
+  ctx.fillText('Wavefronts', 200, 20);
+  ctx.fillStyle = '#ff6b35';
+  ctx.fillText('Rays (perpendicular to wavefronts)', 300, 40);
+}
+
+// Huygens Canvas
+let huygensT = 0;
+function drawHuygens() {
+  const canvas = document.getElementById('huygensCanvas');
+  if (!canvas) return;
+  const ctx = clearCanvas(canvas);
+  const W=canvas.width, H=canvas.height;
+  huygensT = (huygensT + 0.5) % 60;
+
+  // Original wavefront (vertical line)
+  ctx.strokeStyle = 'rgba(0,212,255,0.8)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(150, 20); ctx.lineTo(150, H-20);
+  ctx.stroke();
+
+  // secondary wavelets
+  const points = [40,75,110,145,180];
+  points.forEach((y, i) => {
+    ctx.strokeStyle = `rgba(124,58,255,${0.5 + 0.1*i})`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(150, y, huygensT + 5, 0, Math.PI*2);
+    ctx.stroke();
+  });
+
+  // Envelope
+  const r = huygensT + 5;
+  ctx.strokeStyle = 'rgba(0,255,157,0.9)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(150+r, 20); ctx.lineTo(150+r, H-20);
+  ctx.stroke();
+
+  ctx.fillStyle = '#00d4ff';
+  ctx.font = '12px JetBrains Mono';
+  ctx.fillText('W₁', 140, 15);
+  ctx.fillStyle = '#00ff9d';
+  ctx.fillText('W₂ (new wavefront)', 150+r+5, 15);
+  ctx.fillStyle = '#7c3aff';
+  ctx.fillText('Secondary wavelets', 160, H-5);
+}
+
+// Spherical wavefront
+function drawSpherical() {
+  const canvas = document.getElementById('sphericalCanvas');
+  if (!canvas) return;
+  const ctx = clearCanvas(canvas);
+  const W=canvas.width, H=canvas.height;
+  const cx=W/2, cy=H/2;
+
+  for(let r=30;r<Math.min(W,H)/2-10;r+=35) {
+    const g = ctx.createRadialGradient(cx,cy,r-2,cx,cy,r+2);
+    g.addColorStop(0,'transparent');
+    g.addColorStop(0.5,'rgba(0,212,255,0.7)');
+    g.addColorStop(1,'transparent');
+    ctx.strokeStyle = `rgba(0,212,255,${0.9 - r/200})`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(cx,cy,r,0,Math.PI*2);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = '#ff6b35';
+  ctx.beginPath(); ctx.arc(cx,cy,6,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#ff6b35';
+  ctx.font = '11px JetBrains Mono'; ctx.fillText('Point source', cx+8, cy+4);
+}
+
+// Cylindrical wavefront
+function drawCylindrical() {
+  const canvas = document.getElementById('cylindricalCanvas');
+  if (!canvas) return;
+  const ctx = clearCanvas(canvas);
+  const W=canvas.width, H=canvas.height;
+  const cx=W/2, cy=H/2;
+
+  for(let r=25;r<Math.min(W,H)/2-5;r+=30) {
+    ctx.strokeStyle = `rgba(0,212,255,${0.8 - r/250})`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(cx,cy,r,0,Math.PI*2);
+    ctx.stroke();
+  }
+
+  // Line source indicator
+  ctx.strokeStyle = '#ff6b35';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(cx,cy-15); ctx.lineTo(cx,cy+15);
+  ctx.stroke();
+  ctx.fillStyle = '#ff6b35';
+  ctx.font = '11px JetBrains Mono'; ctx.fillText('Line source (into page)', cx+8, cy-5);
+}
+
+// Plane wavefront
+function drawPlane() {
+  const canvas = document.getElementById('planeCanvas');
+  if (!canvas) return;
+  const ctx = clearCanvas(canvas);
+  const W=canvas.width, H=canvas.height;
+
+  for(let x=50;x<W;x+=60) {
+    ctx.strokeStyle = `rgba(0,212,255,0.7)`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(x,20); ctx.lineTo(x,H-20);
+    ctx.stroke();
+  }
+
+  // Arrows (rays)
+  ctx.strokeStyle = '#ff6b35';
+  ctx.lineWidth = 1.5;
+  [0.25,0.5,0.75].forEach(f => {
+    const y = H*f;
+    ctx.beginPath();
+    ctx.moveTo(20,y); ctx.lineTo(W-10,y);
+    ctx.stroke();
+    // arrowhead
+    ctx.beginPath();
+    ctx.moveTo(W-10,y); ctx.lineTo(W-20,y-7); ctx.lineTo(W-20,y+7);
+    ctx.fillStyle='#ff6b35'; ctx.fill();
+  });
+
+  ctx.fillStyle = '#00d4ff';
+  ctx.font = '12px JetBrains Mono';
+  ctx.fillText('Plane wavefronts', 55, 15);
+  ctx.fillStyle = '#ff6b35';
+  ctx.fillText('→ Parallel rays', W-130, 15);
+}
+
+// Reflection
+function drawReflection() {
+  const canvas = document.getElementById('reflectionCanvas');
+  if (!canvas) return;
+  const ctx = clearCanvas(canvas);
+  const W=canvas.width, H=canvas.height;
+
+  // Mirror
+  ctx.strokeStyle = '#7c3aff';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(W/2,0); ctx.lineTo(W/2,H); ctx.stroke();
+  ctx.fillStyle = '#7c3aff';
+  ctx.font = '11px JetBrains Mono'; ctx.fillText('Mirror', W/2+5, 20);
+
+  // Incident rays
+  ctx.strokeStyle = '#00d4ff';
+  ctx.lineWidth = 2;
+  [0.2,0.5,0.8].forEach(f => {
+    ctx.beginPath();
+    ctx.moveTo(0,H*f);
+    ctx.lineTo(W/2, H*f - (W/2)*0.5);
+    ctx.stroke();
+  });
+
+  // Reflected rays
+  ctx.strokeStyle = '#ff6b35';
+  [0.2,0.5,0.8].forEach(f => {
+    ctx.beginPath();
+    ctx.moveTo(W/2, H*f - (W/2)*0.5);
+    ctx.lineTo(W, H*f - (W/2)*0.5 - (W/2)*0.5);
+    ctx.stroke();
+  });
+
+  ctx.fillStyle='#00d4ff'; ctx.font='11px JetBrains Mono';
+  ctx.fillText('Incident wavefront', 10, 30);
+  ctx.fillStyle='#ff6b35';
+  ctx.fillText('Reflected wavefront', W/2+50, 30);
+}
+
+// Refraction
+function drawRefraction() {
+  const canvas = document.getElementById('refractionCanvas');
+  if (!canvas) return;
+  const ctx = clearCanvas(canvas);
+  const W=canvas.width, H=canvas.height;
+
+  // Interface
+  ctx.fillStyle = 'rgba(0,212,255,0.05)';
+  ctx.fillRect(W/2,0,W/2,H);
+  ctx.strokeStyle = 'rgba(0,212,255,0.4)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([8,4]);
+  ctx.beginPath(); ctx.moveTo(W/2,0); ctx.lineTo(W/2,H); ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.fillStyle='#7c3aff'; ctx.font='11px JetBrains Mono';
+  ctx.fillText('n₁ (air)', 20, 20);
+  ctx.fillText('n₂ > n₁ (glass)', W/2+10, 20);
+
+  // Incident ray
+  ctx.strokeStyle='#00d4ff'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(20,20); ctx.lineTo(W/2,H/2); ctx.stroke();
+  // Refracted ray (bent toward normal)
+  ctx.strokeStyle='#ff6b35';
+  ctx.beginPath(); ctx.moveTo(W/2,H/2); ctx.lineTo(W-20,H*0.85); ctx.stroke();
+  // Normal
+  ctx.strokeStyle='rgba(255,255,255,0.2)'; ctx.setLineDash([5,5]);
+  ctx.beginPath(); ctx.moveTo(W/2,0); ctx.lineTo(W/2,H); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Labels
+  ctx.fillStyle='#00d4ff'; ctx.font='11px JetBrains Mono';
+  ctx.fillText('i', W/2-30, H/2-30);
+  ctx.fillStyle='#ff6b35';
+  ctx.fillText('r < i (bends toward normal)', W/2+10, H/2+30);
+}
+
+// Interference canvas
+function drawInterference() {
+  const canvas = document.getElementById('interferenceCanvas');
+  if (!canvas) return;
+  const ctx = clearCanvas(canvas);
+  const W=canvas.width, H=canvas.height;
+  const cy=H/2;
+  const phase = parseInt(document.getElementById('phaseSlider').value) / 100;
+  document.getElementById('phaseVal').textContent = (phase).toFixed(2) + ' rad';
+
+  const amp=40, wl=40;
+
+  // Wave 1
+  ctx.strokeStyle='rgba(0,212,255,0.7)'; ctx.lineWidth=1.5;
+  ctx.beginPath();
+  for(let x=0;x<W;x++) {
+    const y = cy/2 + amp*Math.sin(x/wl*Math.PI*2);
+    x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+
+  // Wave 2
+  ctx.strokeStyle='rgba(124,58,255,0.7)';
+  ctx.beginPath();
+  for(let x=0;x<W;x++) {
+    const y = cy/2+60 + amp*Math.sin(x/wl*Math.PI*2 + phase);
+    x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+
+  // Resultant
+  ctx.strokeStyle='rgba(0,255,157,0.9)'; ctx.lineWidth=2.5;
+  ctx.beginPath();
+  for(let x=0;x<W;x++) {
+    const y1 = amp*Math.sin(x/wl*Math.PI*2);
+    const y2 = amp*Math.sin(x/wl*Math.PI*2 + phase);
+    const y = H*0.82 + (y1+y2)*0.7;
+    x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+
+  ctx.font='10px JetBrains Mono'; ctx.fillStyle='#00d4ff';
+  ctx.fillText('Wave 1', 5, 22);
+  ctx.fillStyle='#7c3aff'; ctx.fillText('Wave 2', 5, 68);
+  ctx.fillStyle='#00ff9d'; ctx.fillText('Resultant', 5, H-8);
+}
+
+function updateInterference() { drawInterference(); }
+
+// Young's double slit
+function drawYoungs() {
+  const canvas = document.getElementById('youngsCanvas');
+  if (!canvas) return;
+  const ctx = clearCanvas(canvas);
+  const W=canvas.width, H=canvas.height;
+  const d = parseInt(document.getElementById('dSlider').value);
+  const wl = parseInt(document.getElementById('yWlSlider').value);
+  document.getElementById('dVal').textContent = d;
+  document.getElementById('yWlVal').textContent = wl;
+
+  // Fringe pattern
+  const D=300;
+  for(let x=0;x<W;x++) {
+    const y = (x - W/2);
+    const delta = y*d/D;
+    const phase = 2*Math.PI*delta/wl;
+    const I = Math.pow(Math.cos(phase/2),2);
+    ctx.fillStyle = `rgba(255,220,100,${I*0.95})`;
+    ctx.fillRect(x,0,1,H);
+  }
+
+  // Screen label
+  ctx.fillStyle='rgba(0,212,255,0.8)';
+  ctx.font='11px JetBrains Mono';
+  ctx.fillText('← Central Maximum →', W/2-80, H-8);
+  ctx.fillText('Interference Fringe Pattern', 10, 16);
+}
+
+function updateYoungs() { drawYoungs(); }
+
+// Diffraction
+function drawDiffraction() {
+  const canvas = document.getElementById('diffractionCanvas');
+  if (!canvas) return;
+  const ctx = clearCanvas(canvas);
+  const W=canvas.width, H=canvas.height;
+  const a = parseInt(document.getElementById('slitSlider').value);
+  document.getElementById('slitVal').textContent = a;
+
+  for(let x=0;x<W;x++) {
+    const theta = (x - W/2) * 0.03;
+    const beta = Math.PI * a * Math.sin(theta);
+    let I;
+    if(Math.abs(beta) < 0.001) I = 1;
+    else I = Math.pow(Math.sin(beta)/beta, 2);
+    ctx.fillStyle = `rgba(120,180,255,${Math.max(0,I)})`;
+    ctx.fillRect(x,0,1,H);
+  }
+
+  ctx.fillStyle='rgba(0,212,255,0.8)';
+  ctx.font='11px JetBrains Mono';
+  ctx.fillText('Single Slit Diffraction — Central max is twice as wide as side maxima', 10, 16);
+}
+
+function updateDiffraction() { drawDiffraction(); }
+
+// Polarisation (Malus's law)
+function drawPolarisation() {
+  const canvas = document.getElementById('polarCanvas');
+  if (!canvas) return;
+  const ctx = clearCanvas(canvas);
+  const W=canvas.width, H=canvas.height;
+  const angle = parseInt(document.getElementById('polarSlider').value);
+  document.getElementById('polarVal').textContent = angle + '°';
+  const I = Math.pow(Math.cos(angle * Math.PI / 180), 2);
+
+  // Background gradient representing intensity
+  const g = ctx.createLinearGradient(0,0,W,0);
+  g.addColorStop(0,'rgba(255,200,50,0.05)');
+  g.addColorStop(1,`rgba(255,200,50,${I*0.8})`);
+  ctx.fillStyle=g;
+  ctx.fillRect(0,0,W,H);
+
+  // Intensity bar
+  ctx.fillStyle='rgba(0,0,0,0.5)';
+  ctx.fillRect(W-80, 20, 40, H-40);
+  ctx.fillStyle=`rgba(255,200,50,${I})`;
+  ctx.fillRect(W-80, 20+(H-40)*(1-I), 40, (H-40)*I);
+  ctx.strokeStyle='rgba(255,255,255,0.3)';
+  ctx.strokeRect(W-80,20,40,H-40);
+
+  ctx.fillStyle='#fff'; ctx.font='11px JetBrains Mono';
+  ctx.fillText('I', W-68, 16);
+
+  // Malus's Law value
+  ctx.fillStyle='#00ff9d'; ctx.font='16px JetBrains Mono';
+  ctx.fillText(`I = I₀ cos²(${angle}°) = ${I.toFixed(3)} I₀`, W/2-150, H/2);
+
+  ctx.fillStyle='rgba(255,200,50,0.8)'; ctx.font='11px JetBrains Mono';
+  ctx.fillText('Polariser', 20, 20);
+  ctx.fillText(`Analyser at ${angle}°`, W/2, 20);
+  ctx.fillText('Intensity', W-100, 16);
+}
+
+function updatePolarisation() { drawPolarisation(); }
+
+// ═══════════════════════════════════════════════════
+// ANIMATED CANVASES
+// ═══════════════════════════════════════════════════
+let animFrames = {};
+
+function startHuygensAnim() {
+  function loop() {
+    drawHuygens();
+    huygensT = (huygensT + 0.8) % 80;
+    animFrames.huygens = requestAnimationFrame(loop);
+  }
+  if (!animFrames.huygens) loop();
+}
+
+function drawCanvases() {
+  setTimeout(() => {
+    drawWave();
+    drawWavefront();
+    startHuygensAnim();
+    drawSpherical();
+    drawCylindrical();
+    drawPlane();
+    drawReflection();
+    drawRefraction();
+    drawInterference();
+    drawYoungs();
+    drawDiffraction();
+    drawPolarisation();
+  }, 50);
+}
+
+// Initial draw
+drawCanvases();
+
+// Progress bar
+document.getElementById('main').addEventListener('scroll', function() {
+  const pct = (this.scrollTop / (this.scrollHeight - this.clientHeight)) * 100;
+  document.getElementById('progress').style.width = pct + '%';
+});
+window.addEventListener('scroll', function() {
+  const pct = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
+  document.getElementById('progress').style.width = pct + '%';
+});
+</script>
+</body>
+</html>
